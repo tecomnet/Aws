@@ -72,6 +72,41 @@
 | SQS | `dev-sinergypay-wallet-dlq` | DLQ |
 | SQS | `dev-sinergypay-wallet-recargas-dlq` | DLQ |
 
+### EventBridge (orquestación de eventos)
+
+Arquitectura event-driven: un evento de "pago aprobado" se enruta a distintos webhooks externos vía **API Destinations**, más un reporte diario programado.
+
+**Bus:** `default` (único)
+
+| Regla (Rule) | Estado | Destino |
+|--------------|--------|---------|
+| `Ruta-PagoAprobado-Hacia-Gateway` | ENABLED | API Destination `GatewayWebhook` |
+| `Ruta-PagoAprobado-Hacia-Movilidad-Recargas` | ENABLED | API Destination `MovilidadRecargasWebhook` |
+| `Ruta-PagoAprobado-Hacia-Wallet-Recargas` | ENABLED | API Destination `WalletRecargasWebhook` |
+| `Ruta-prueba-Hacia-Wallet` | ENABLED | API Destination `prueba-wallet-destino-webhook` |
+
+| API Destination | Estado | Endpoint |
+|-----------------|--------|----------|
+| `GatewayWebhook` | ACTIVE | `https://telfzyutgl.execute-api.us-east-1.amazonaws.com/api/v1.0/Recargas/confirmar-pago` (API Gateway recargas) |
+| `MovilidadRecargasWebhook` | ACTIVE | `https://tecomnet.net/MovilidadNET/movilidad/webhook/ValidatePay/Sinergy` |
+| `WalletRecargasWebhook` | ACTIVE | `https://tecomnet.net/Monolitos/Wallet/0.1/webhook/recarga` |
+| `prueba-wallet-destino-webhook` | ACTIVE | `https://tecomnet.net/Monolitos/Wallet/0.1/webhook/transaccion` |
+
+| Connection | Estado | Auth |
+|------------|--------|------|
+| `Conexion-Sinergypay-Notifications` | AUTHORIZED | API_KEY |
+| `Conexion-Sinergypay-Movilidad-Recargas-Notifications` | AUTHORIZED | API_KEY |
+| `Conexion-Sinergypay-Wallet-Recargas-Notifications` | AUTHORIZED | API_KEY |
+| `prueba-wallet-webhook` | AUTHORIZED | API_KEY |
+
+**EventBridge Scheduler:**
+
+| Schedule | Estado | Expresión | Destino |
+|----------|--------|-----------|---------|
+| `gateway-reporte-diario` | ENABLED | `cron(0 1 * * ? *)` (01:00 America/Mexico_City) | Lambda `gateway-recargas-api` |
+
+> Las 4 connections son las que generan los secretos `events!connection/...` en Secrets Manager (AWS los crea automáticamente para guardar las API keys). **No pipes** configurados.
+
 ### Seguridad / Integraciones
 
 | Servicio | Recurso | Detalle |
@@ -86,6 +121,8 @@
 3. **Costo base real de la cuenta es bajísimo** (Lambda + DynamoDB + S3 + API Gateway = centavos). El modelo serverless está bien dimensionado.
 4. **Configurar un presupuesto (AWS Budgets)** con alerta por correo (ej. al pasar $10/mes) para enterarse de picos como el de junio en tiempo real.
 5. Hay varias **DLQ** (`dev-*`) que parecen de pruebas — revisar si se pueden limpiar.
+6. **EventBridge maneja el flujo de pagos** (evento "pago aprobado" → 3 webhooks de negocio + 1 de prueba). La regla/destino/connection `prueba-wallet-*` parecen artefactos de prueba: si ya no se usan, conviene deshabilitarlos o eliminarlos para no dejar webhooks activos apuntando a endpoints de prueba.
+7. EventBridge entrega vía **API Destinations sin reintentos visibles a DLQ propias**: confirmar que cada regla tenga DLQ configurada (ya existen colas SQS `*-dlq` que probablemente cumplen ese rol) para no perder eventos si un webhook falla.
 
 ---
 
