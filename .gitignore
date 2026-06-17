@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────
+# Credenciales y secretos de AWS — NUNCA subir
+# ─────────────────────────────────────────────
+.aws/
+aws-credentials*
+credentials
+credentials.csv
+*credentials*.csv
+*.pem
+*.ppk
+*.key
+*.p12
+*.pfx
+accessKeys.csv
+rootkey.csv
+*_accessKeys.csv
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+*.env
+
+# Terraform (si en algún momento se usa IaC)
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+*.tfvars
+!*.tfvars.example
+
+# CloudFormation / CDK
+cdk.out/
+*.cdk.staging/
+
+# Salidas de comandos / exportaciones temporales
+*.tmp
+*.bak
+*.log
+exportaciones/
+dumps/
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
