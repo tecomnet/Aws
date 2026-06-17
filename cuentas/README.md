@@ -4,8 +4,7 @@ Registro de todas las cuentas AWS de la organización.
 
 | Account ID | Alias | Entorno | Responsable | Correo raíz | Notas |
 |------------|-------|---------|-------------|-------------|-------|
-| 0000000000 | tecomnet-prod | Producción | — | — | — |
-| 0000000000 | tecomnet-dev | Desarrollo | — | — | — |
+| 607700978058 | tecomnet | — (revisar) | — | — | Región principal `us-east-1`. Usuario CLI en uso: `DeployLambda` |
 
 ## Notas
 

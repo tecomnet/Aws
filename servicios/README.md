@@ -1,5 +1,7 @@
 # Inventario de Servicios AWS
 
+> 📊 **Inventario real con costos (snapshot 2026-06-17):** ver [`inventario-y-costos.md`](inventario-y-costos.md)
+
 Registro de los servicios AWS en uso, por cuenta y región.
 
 | Servicio | Cuenta | Región | Recurso (nombre/ID) | Propósito | Responsable | Costo aprox. |
